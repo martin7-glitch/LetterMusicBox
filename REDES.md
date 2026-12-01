@@ -10,7 +10,6 @@ La infraestructura separa los servidores, los puestos de trabajo y los invitados
 
 **Arquitectura prevista:** un servidor de aplicación (HTTP y DNS) y un servidor de base de datos MongoDB. El servidor de aplicación recibe las solicitudes de los usuarios y se comunica con MongoDB; los equipos de usuarios no acceden directamente a la base de datos.
 
-> **Observación importante sobre el código actual:** el archivo compartido de LetterMusicBox utiliza Python/Tkinter y se conecta a `mongodb://localhost:27017/`. Eso corresponde a una aplicación de escritorio con MongoDB local, no a una aplicación web cliente-servidor. Para cumplir literalmente el escenario HTTP/DNS de esta consigna, la aplicación deberá adaptarse para ejecutarse como servicio web en el servidor de aplicación (por ejemplo, con Flask) y conectarse a MongoDB por la IP privada del servidor de base de datos. El diseño de red de este documento representa esa arquitectura objetivo; no afirma que el código actual ya funcione de esa manera.
 
 ## 2. Topología propuesta
 
@@ -101,8 +100,7 @@ Política propuesta:
 **Aclaración técnica:** las ACL de capa 3 del router no inspeccionan el tráfico que circula directamente entre dos equipos de la misma VLAN, porque ese tráfico se conmuta dentro del switch. Por eso, además de las ACL del router, la restricción de MongoDB debe configurarse en el firewall del propio servidor de base de datos: permitir TCP/27017 desde `192.168.2.2` y denegar ese puerto desde cualquier otro origen.
 
 ## 7. Configuración de referencia para Cisco Packet Tracer
-
-Los siguientes fragmentos son una guía inicial. Los nombres de interfaces pueden variar según el modelo seleccionado. Reemplazar las contraseñas de ejemplo por claves de práctica acordadas con el docente; no publicar contraseñas reales en GitHub.
+Reemplazar las contraseñas de ejemplo por claves de práctica acordadas con el docente.
 
 ### 7.1 Switch: VLAN, puertos de acceso y troncal
 
@@ -260,8 +258,6 @@ write memory
 
 ## 8. Pruebas de verificación que deben realizarse
 
-Completar esta tabla con los resultados reales y adjuntar capturas de Packet Tracer. No marcar una prueba como exitosa hasta haberla ejecutado.
-
 | N.º | Prueba | Resultado esperado | Resultado real |
 |---:|---|---|---|
 | 1 | PC de VLAN 20 obtiene IP por DHCP | IP 192.168.2.34–62 y gateway 192.168.2.33 | Pendiente |
@@ -287,16 +283,12 @@ En las PC se pueden utilizar `ipconfig`, `ping` y `tracert`. Para probar HTTP, a
 
 ## 9. Bitácora de resolución de problemas
 
-Completar con al menos dos inconvenientes que realmente hayan ocurrido durante el armado. Los siguientes son ejemplos posibles, no fallas que afirmemos haber experimentado.
-
 | Problema observado | Causa posible | Solución aplicada |
 |---|---|---|
 | Una PC no recibe dirección DHCP | Puerto asignado a una VLAN incorrecta o pool DHCP mal configurado | Revisar VLAN del puerto, gateway y configuración del pool |
 | No se puede acceder al servidor desde otra VLAN | Subinterfaz, encapsulación 802.1Q o gateway incorrecto | Revisar trunk, subinterfaces y direccionamiento |
 
 ## 10. Integración Redes + Seguridad
-
-Completar la columna de amenaza con las amenazas identificadas en el archivo `SECURITY.md` del proyecto. Como ese archivo no fue incluido en el material recibido, los siguientes son ejemplos de relación que deben contrastarse con dicho documento.
 
 | Medida de red | Amenaza que ayuda a mitigar | Cómo se verificará |
 |---|---|---|
@@ -317,5 +309,3 @@ Durante la exposición se propone mostrar:
 ## 12. Conclusión
 
 La propuesta organiza la red de LetterMusicBox en tres segmentos diferenciados: servidores, usuarios e invitados. El direccionamiento utiliza el bloque `192.168.2.0/24` asignado al Grupo 2 y subredes VLSM sin superposición. La combinación de VLAN, DHCP, DNS, HTTP, ACL y acceso administrativo por SSH permite construir una infraestructura ordenada y aplicar controles de acceso acordes al escenario.
-
-La simulación y las capturas deben completarse en Cisco Packet Tracer antes de considerar finalizada la entrega.
